@@ -22,10 +22,11 @@ class Transformer(object):
     def transform_fields(self, fields):
         return fields
 
+    # transforms to: 0=homo ref, 1=hetero, 2=homo alt, 3=no reads
     def transform_chunk(self, chunk):
         calls = chunk["calldata/GT"]
-        # Sum up calls: 0=homo ref, 1=hetero, 2=homo alt, -2=no reads
         calls = np.sum(calls, axis=2)
+        calls[calls == -2] = 3
         chunk["calldata/GT"] = calls
 
 
