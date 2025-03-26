@@ -1,0 +1,4 @@
+original_store: "./zarr/v62.0_1240k_public_small_snp_chunked.zarr.zip"
+rearranged_store: "./zarr/v62.0_1240k_public_small_ind_chunked.zarr.zip"
+array_path: "calldata/GT"
+ind_chunk: 1
