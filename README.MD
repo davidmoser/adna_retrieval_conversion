@@ -37,6 +37,10 @@ It downloads the ancestrymap data from the Allen Ancient DNA Database and places
 ### Convert Ancestrymap to Eigenstrat
 
 First compile or download the `convertf` binary.
+It is part of [EIG](https://github.com/DReichLab/EIG); the script expects a clone next to this repository (`../EIG`).
+To compile it on Ubuntu, install `libgsl-dev`, `libopenblas-dev` and `liblapacke-dev`, then in `EIG/src/Makefile`
+uncomment the line `override LDLIBS += -llapacke` (needed on Ubuntu, linking fails without it),
+and run `make && make install` in `EIG/src`, which puts the binaries in `EIG/bin`.
 Adjust the filenames in the `config/ancestrymap2eigenstrat.params` file to match the current filenames.
 You may also have to adjust the location of the `convertf` binary.
 Then run the `ancestrymap2eigenstrat.sh` script.
