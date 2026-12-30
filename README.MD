@@ -3,7 +3,7 @@
 ## Overview
 
 This project provides scripts to download ancient DNA data from
-the [Allen Ancient DNA Resource](https://reich.hms.harvard.edu/allen-ancient-dna-resource-aadr-downloadable-genotypes-present-day-and-ancient-dna-data)
+the [Allen Ancient DNA Resource](https://doi.org/10.7910/DVN/FFIDCW)
 and to convert it to other formats.
 
 ## Formats
@@ -32,7 +32,7 @@ Enables fast access to rows (SNPs) and columns (samples) without loading the ent
 ### Download Ancestrymap Data
 
 Run the `download_ancestrymap.py` script.
-It downloads the ancestrymap data from the Allen Ancient DNA Database and places it in the `ancestrymap` folder.
+It downloads the 1240K ancestrymap data from the Allen Ancient DNA Database and places it in the `ancestrymap` folder.
 
 ### Convert Ancestrymap to Eigenstrat
 
@@ -64,6 +64,19 @@ Then run the `vcf2zarr.py` script.
 This converts the Zarr file that is SNP chunked to one that's individual chunked for efficient iteration and random
 access to all SNP calls of a single individual.
 Adjust the filenames and the chunking size in `config/rearrange_zarr.yaml`, then run the `rearrange_zarr.py` script.
+
+## Checks
+
+The scripts in `checks` read their filenames from `config/checks.yaml`. Run them from the main folder:
+
+- `python checks/compare_with_source.py`: compares the Zarr files with the downloaded files. For the small dataset add
+  `config/checks_small.yaml`.
+- `python checks/check_genotypes.py`: checks that the genotypes fit what is known about the individuals.
+- `python checks/plot_metadata.py` and `python checks/plot_pca.py`: create the plots below.
+
+![Sample locations](plots/locations.png)
+
+![Principal components](plots/pca.png)
 
 ## Convertf
 

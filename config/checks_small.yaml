@@ -1,0 +1,7 @@
+geno_file: "./ancestrymap/v66.p1_1240K.aadr.patch.PUB.geno"
+ind_file: "./ancestrymap/v66.p1_1240K.aadr.patch.PUB.ind"
+snp_file: "./ancestrymap/v66.p1_1240K.aadr.patch.PUB.snp"
+ind_chunked: "./zarr/aadr_v66.p1_1240K_small_ind_chunked.zarr.zip"
+snp_chunked: "./zarr/aadr_v66.p1_1240K_small_snp_chunked.zarr.zip"
+snp_max: 10000
+ind_max: 1000

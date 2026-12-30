@@ -1,4 +1,4 @@
-vcf_file: "./vcf/v62.0_1240k_public_small.vcf"
-zarr_file: "./zarr/v62.0_1240k_public_small_snp_chunked.zarr.zip"
+vcf_file: "./vcf/aadr_v66.p1_1240K_small.vcf"
+zarr_file: "./zarr/aadr_v66.p1_1240K_small_snp_chunked.zarr.zip"
 ind_chunk: -1
 snp_chunk: 1024

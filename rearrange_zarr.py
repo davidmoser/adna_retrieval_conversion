@@ -1,7 +1,11 @@
+import numpy as np
 import yaml
 
 import zarr
 from convert_to_zarr_zip import convert_to_zarr_zip
+
+# Memory for the individuals that are rearranged together
+BUFFER_BYTES = 6 * 1024 ** 3
 
 """
 In the original files vcf/eigenstrat, one row is one SNP
@@ -30,35 +34,26 @@ def rearrange_zarr(original_store, rearranged_store, array_path, ind_chunk):
     if chunk_shape[1] != shape[1]:
         raise ValueError("Iteration below only works if no chunking along dim 1")
 
-    # Create a new zarr array with switched dimensions
     # writing directly to a zip store gives lots of warnings (overwriting files), not sure if it's an issue.
     store_path = rearranged_store.removesuffix(".zip")
-    # We first write to an uncompressed store, because we repeatedly write to the same chunks
     store = zarr.DirectoryStore(store_path)
-    uncompressed_array_path = array_path + "_uncompressed"
-    uncompressed_array = zarr.zeros((shape[1], shape[0]), chunks=(ind_chunk, shape[0]), store=store,
-                                    path=uncompressed_array_path,
-                                    overwrite=True, dtype="int8")
-
-    # Iterate over the chunks along the first dimension (chunks of multiple SNPs) and copy them to the new array
-    write_chunk_size = 20 * chunk_shape[0]
-    for i in range(0, shape[0], write_chunk_size):
-        print(f"Writing snp chunks starting at {i}")
-        chunk_start = i
-        chunk_end = min(i + write_chunk_size, shape[0])
-        chunk = original_array[chunk_start:chunk_end, :]
-        uncompressed_array[:, chunk_start:chunk_end] = chunk.T
-
-    # Now we copy over to a compressed array
-    compressed_array = zarr.zeros((shape[1], shape[0]), chunks=(ind_chunk, shape[0]), store=store, path=array_path,
+    # Create a new zarr array with switched dimensions
+    rearranged_array = zarr.zeros((shape[1], shape[0]), chunks=(ind_chunk, shape[0]), store=store, path=array_path,
                                   overwrite=True, dtype="int8",
                                   compressor=zarr.Blosc(cname="zstd", clevel=5, shuffle=0))
-    for i in range(shape[1]):
-        print(f"Compressing indiv chunk {i}")
-        compressed_array[i] = uncompressed_array[i]
 
-    # Remove temp array
-    del store[uncompressed_array_path]
+    # Collect all SNPs for as many individuals as fit into the buffer, then write them. That way each individual
+    # chunk is written only once, at the cost of reading the original array once per group of individuals.
+    group_size = max(1, BUFFER_BYTES // (shape[0] * ind_chunk)) * ind_chunk
+    snp_step = 20 * chunk_shape[0]
+    for ind_start in range(0, shape[1], group_size):
+        ind_end = min(ind_start + group_size, shape[1])
+        print(f"Rearranging individuals {ind_start} to {ind_end} of {shape[1]}")
+        buffer = np.empty((ind_end - ind_start, shape[0]), dtype="int8")
+        for snp_start in range(0, shape[0], snp_step):
+            snp_end = min(snp_start + snp_step, shape[0])
+            buffer[:, snp_start:snp_end] = original_array[snp_start:snp_end, ind_start:ind_end].T
+        rearranged_array[ind_start:ind_end] = buffer
 
     # Finally to zip
     if rearranged_store.endswith(".zip"):

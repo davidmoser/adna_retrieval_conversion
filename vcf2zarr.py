@@ -25,7 +25,7 @@ class Transformer(object):
     # transforms to: 0=homo ref, 1=hetero, 2=homo alt, 3=no reads
     def transform_chunk(self, chunk):
         calls = chunk["calldata/GT"]
-        calls = np.sum(calls, axis=2)
+        calls = np.sum(calls, axis=2, dtype="int8")
         calls[calls == -2] = 3
         chunk["calldata/GT"] = calls
 

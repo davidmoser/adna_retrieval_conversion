@@ -1,5 +1,6 @@
 import os
 
+import numpy as np
 import yaml
 
 """
@@ -69,31 +70,23 @@ def convert_snp(snp):
     return snp.chromosome + "\t" + snp.position + "\t" + snp.identifier + "\t" + snp.reference_allele + "\t" + snp.alternate_allele
 
 
-def convert_geno_line(geno_eig_line, ind_max):
-    ind_max = ind_max or -1
-    # function to parse a line from .geno file and return genotype information
-    geno_vcf_line = ""
-    for index, eigen_type in enumerate(geno_eig_line):
-        geno_vcf_line += convert_geno_type(eigen_type)
-        geno_vcf_line += "\t"
-        if index == ind_max - 1:
-            break
-    return geno_vcf_line.rstrip()
+# Eigenstrat counts the reference alleles: 2=homo ref, 1=hetero, 0=homo alt, 9=no reads
+GENO_TO_VCF = {"0": b"1/1\t", "1": b"1/0\t", "2": b"0/0\t", "9": b"./.\t"}
+# Lookup table from the character code to the four bytes of the VCF call
+GENO_LOOKUP = np.zeros((256, 4), dtype=np.uint8)
+for geno, call in GENO_TO_VCF.items():
+    GENO_LOOKUP[ord(geno)] = np.frombuffer(call, dtype=np.uint8)
 
 
-def convert_geno_type(eigen_type):
-    if eigen_type == "0":
-        return "1/1"
-    elif eigen_type == "1":
-        return "1/0"
-    elif eigen_type == "2":
-        return "0/0"
-    elif eigen_type == "9":
-        return "."
-    elif eigen_type == "\n":
-        return ""
-    else:
-        raise Exception("Unknown genotype: " + eigen_type)
+def convert_geno_line(geno_eig_line, no_individuals):
+    # function to parse a line (bytes) from .geno file and return genotype information
+    genotypes = np.frombuffer(geno_eig_line.rstrip(b"\r\n"), dtype=np.uint8)
+    if len(genotypes) < no_individuals:
+        raise ValueError(f"Expected {no_individuals} genotypes, found {len(genotypes)}")
+    calls = GENO_LOOKUP[genotypes[:no_individuals]]
+    if not calls[:, 0].all():
+        raise ValueError("Unknown genotype in .geno file")
+    return calls.tobytes()[:-1]  # without the last tab
 
 
 def create_vcf_header(individuals):
@@ -122,9 +115,9 @@ def eigenstrat_to_vcf(snp_file, ind_file, geno_file, anno_file, vcf_file_out, sn
         os.makedirs(output_dir, exist_ok=True)
 
     # Open the GENO file and the output VCF file
-    with open(geno_file, "r") as geno_file, open(vcf_file_out, "w") as vcf_out:
+    with open(geno_file, "rb") as geno_file, open(vcf_file_out, "wb") as vcf_out:
         # Write the VCF header
-        vcf_out.write(create_vcf_header(individuals))
+        vcf_out.write(create_vcf_header(individuals).encode())
 
         # Iterate through the GENO file line by line
         print(f"Total lines: {len(snp_info)}")
@@ -134,10 +127,10 @@ def eigenstrat_to_vcf(snp_file, ind_file, geno_file, anno_file, vcf_file_out, sn
             if geno_index == snp_max:
                 break
             # Retrieve corresponding SNP information
-            vcf_out.write(convert_snp(snp_info[geno_index]))
-            vcf_out.write("\t1\tPASS\tNS=1\tGT\t")
-            vcf_out.write(convert_geno_line(geno_line, ind_max))
-            vcf_out.write("\n")
+            vcf_out.write(convert_snp(snp_info[geno_index]).encode())
+            vcf_out.write(b"\t1\tPASS\tNS=1\tGT\t")
+            vcf_out.write(convert_geno_line(geno_line, len(individuals)))
+            vcf_out.write(b"\n")
 
     # if output file names are given, copy or trim the corresponding meta csv files
     trim_file(snp_file, snp_file_out, len(snp_info), has_header=False)

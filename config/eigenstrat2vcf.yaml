@@ -1,6 +1,6 @@
-snp_file: "./eigenstrat/v62.0_1240k_public.snp"
-ind_file: "./eigenstrat/v62.0_1240k_public.ind"
-geno_file: "./eigenstrat/v62.0_1240k_public_eigenstrat.geno"
-vcf_file_out: "./vcf/v62.0_1240k_public.vcf"
+snp_file: "./eigenstrat/aadr_v66.p1_1240K.snp"
+ind_file: "./eigenstrat/aadr_v66.p1_1240K.ind"
+geno_file: "./eigenstrat/aadr_v66.p1_1240K.geno"
+vcf_file_out: "./vcf/aadr_v66.p1_1240K.vcf"
 snp_max:
 ind_max:

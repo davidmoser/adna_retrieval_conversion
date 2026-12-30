@@ -41,8 +41,8 @@ def benchmark_zarr(array, consecutive, axis, nb_batches, batch_size):
 
 
 store_paths = [
-    "zarr/v62.0_1240k_public.zarr",
-    "zarr/v62.0_1240k_public_arranged.zarr"
+    "zarr/aadr_v66.p1_1240K.zarr",
+    "zarr/aadr_v66.p1_1240K_arranged.zarr"
 ]
 
 nb_batches = 10

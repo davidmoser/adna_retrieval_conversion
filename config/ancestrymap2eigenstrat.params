@@ -1,7 +1,7 @@
-genotypename:    ./ancestrymap/v62.0_1240k_public.geno
-snpname:         ./ancestrymap/v62.0_1240k_public.snp
-indivname:       ./ancestrymap/v62.0_1240k_public.ind
+genotypename:    ./ancestrymap/v66.p1_1240K.aadr.patch.PUB.geno
+snpname:         ./ancestrymap/v66.p1_1240K.aadr.patch.PUB.snp
+indivname:       ./ancestrymap/v66.p1_1240K.aadr.patch.PUB.ind
 outputformat:    EIGENSTRAT
-genotypeoutname: ./eigenstrat/v62.0_1240k_public_eigenstrat.geno
-snpoutname:      ./eigenstrat/v62.0_1240k_public.snp
-indivoutname:    ./eigenstrat/v62.0_1240k_public.ind
+genotypeoutname: ./eigenstrat/aadr_v66.p1_1240K.geno
+snpoutname:      ./eigenstrat/aadr_v66.p1_1240K.snp
+indivoutname:    ./eigenstrat/aadr_v66.p1_1240K.ind
